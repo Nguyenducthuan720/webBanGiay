@@ -1,5 +1,4 @@
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 
 export default function HeroShoes() {
@@ -53,7 +52,7 @@ export default function HeroShoes() {
       </section>
 
       {/* 👟 Danh mục sản phẩm */}
-      <section className="px-40 sm:px-6 lg:px-8 bg-white py-12">
+      <section className="px-4 sm:px-6 lg:px-8 bg-white py-12">
         <div className="max-w-7xl mx-auto">
 
 

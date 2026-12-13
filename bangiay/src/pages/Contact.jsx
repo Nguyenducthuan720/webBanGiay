@@ -1,57 +1,86 @@
-import Navbar from "../component/navbar";
-import Footer from "../component/footer";
-// import StoreLocations from "../component/StoreLocations";
-import { motion } from "framer-motion";
-
+import { useState } from "react";
+import { api, formData, date } from "../api";
+import { Title, Panel, Feedback, useAction } from "../ui";
 export default function Contact() {
+  const [ticket, set] = useState(null),
+    [code, change] = useState("");
+  const send = useAction(),
+    search = useAction();
   return (
-    <>
-      <Navbar />
-      <section className="py-20 bg-gray-50">
-        <div className="max-w-5xl mx-auto px-6">
-          <motion.h1
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-3xl font-bold text-gray-900 mb-8 text-center"
+    <main className="wrap content">
+      <Title title="Liên hệ và hỗ trợ" />
+      <div className="split">
+        <Panel title="Gửi yêu cầu">
+          <form
+            className="stack"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const data = formData(e);
+              send.run(async () => {
+                const result = await api("/tickets", "POST", data);
+                change(result.code);
+                return "Đã tiếp nhận. Lưu mã " + result.code + " để tra cứu phản hồi.";
+              });
+            }}
           >
-            Liên hệ với chúng tôi
-          </motion.h1>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3 }}
-            className="bg-white shadow-md rounded-xl p-8"
+            <label>
+              Họ và tên
+              <input required name="name" />
+            </label>
+            <label>
+              Email
+              <input required type="email" name="email" />
+            </label>
+            <label>
+              Nội dung
+              <textarea required rows={5} name="message" />
+            </label>
+            <button className="btn orange" disabled={send.busy}>
+              Gửi liên hệ
+            </button>
+            <Feedback action={send} />
+          </form>
+        </Panel>
+        <Panel title="Tra cứu phản hồi">
+          <form
+            className="stack"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const d = formData(e);
+              set(null);
+              search.run(async () => set(await api("/tickets/find", "POST", d)));
+            }}
           >
-            <form className="grid gap-6 sm:grid-cols-2">
-              <input
-                type="text"
-                placeholder="Họ và tên"
-                className="border border-gray-300 rounded-lg p-3 focus:outline-none focus:border-orange-400"
-              />
-              <input
-                type="email"
-                placeholder="Email"
-                className="border border-gray-300 rounded-lg p-3 focus:outline-none focus:border-orange-400"
-              />
-              <textarea
-                placeholder="Nội dung tin nhắn..."
-                rows="4"
-                className="border border-gray-300 rounded-lg p-3 focus:outline-none focus:border-orange-400 sm:col-span-2"
-              ></textarea>
-              <button className="btn-primary sm:col-span-2">
-                Gửi liên hệ
-              </button>
-            </form>
-          </motion.div>
-
-          <div className="mt-16">
-            {/* <StoreLocations /> */}
-          </div>
-        </div>
-      </section>
-      <Footer />
-    </>
+            <label>
+              Mã yêu cầu
+              <input name="code" required value={code} onChange={(e) => change(e.target.value)} />
+            </label>
+            <label>
+              Email đã gửi
+              <input required type="email" name="email" />
+            </label>
+            <button className="btn" disabled={search.busy}>
+              Tra cứu
+            </button>
+            <Feedback action={search} />
+          </form>
+          {ticket && (
+            <div className="notice">
+              <b>{ticket.closed ? "Đã đóng" : "Đang xử lý"}</b>
+              <p>{ticket.message}</p>
+              {ticket.replies.length ? (
+                ticket.replies.map((r, i) => (
+                  <p key={i}>
+                    {date(r.at)} · {r.message}
+                  </p>
+                ))
+              ) : (
+                <p>{ticket.reply || "Đang chờ cửa hàng trả lời."}</p>
+              )}
+            </div>
+          )}
+        </Panel>
+      </div>
+    </main>
   );
 }

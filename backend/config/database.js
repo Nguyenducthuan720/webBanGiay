@@ -1,28 +1,25 @@
+import { createHash } from "node:crypto";
+import pg from "pg";
+import dotenv from "dotenv";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 
-require('dotenv').config();
-const mongoose = require('mongoose');
+dotenv.config({ path: fileURLToPath(new URL("../.env", import.meta.url)), quiet: true });
 
-const dbState = [{
-    value: 0,
-    label: "Disconnected"
-},
-{
-    value: 1,
-    label: "Connected"
-},
-{
-    value: 2,
-    label: "Connecting"
-},
-{
-    value: 3,
-    label: "Disconnecting"
-}];
+// A numeric user ID can refer to a different account after switching databases.
+const target = new pg.Client({ connectionString: process.env.DATABASE_URL });
+export const sessionAudience = createHash("sha256")
+  .update(JSON.stringify([target.host, target.port, target.database]))
+  .digest("hex");
 
+export const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL,
+  connectionTimeoutMillis: 5000,
+});
+pool.on("error", (error) => console.error("PostgreSQL:", error.message));
 
-const connection = async () => {
-    await mongoose.connect(process.env.MONGO_DB_URL);
-    const state = Number(mongoose.connection.readyState);
-    console.log(dbState.find(f => f.value === state).label, "to database"); // connected to db
+export async function initializeDatabase() {
+  const schema = await readFile(new URL("./schema.sql", import.meta.url), "utf8");
+  const shop = await readFile(new URL("./shop.sql", import.meta.url), "utf8");
+  await pool.query(schema + "\n" + shop);
 }
-module.exports = connection;

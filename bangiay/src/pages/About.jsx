@@ -1,12 +1,10 @@
-import Navbar from "../component/navbar";
-import Footer from "../component/footer";
 import { motion } from "framer-motion";
 
 export default function About() {
   return (
     <>
-      <Navbar />
-      <section className="py-40 bg-white">
+
+      <section className="py-16 bg-white">
         <div className="max-w-5xl mx-auto px-6">
           <motion.h1
             initial={{ opacity: 0, y: -20 }}
@@ -51,7 +49,7 @@ export default function About() {
           </motion.div>
         </div>
       </section>
-      <Footer />
+
     </>
   );
 }

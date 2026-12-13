@@ -1,5 +1,3 @@
-import Navbar from "../component/navbar";
-import Footer from "../component/footer";
 import { motion } from 'framer-motion';
 import { Truck, RefreshCcw, ShieldCheck, Headphones } from 'lucide-react';
 
@@ -47,7 +45,7 @@ export default function Features() {
 
   return (
     <>
-    <Navbar />
+
     <section className="py-16 px-4 sm:px-6 lg:px-8 bg-white">
       
       <div className="max-w-7xl mx-auto text-center mb-12">
@@ -95,7 +93,7 @@ export default function Features() {
         })}
       </motion.div>
     </section>
-  <Footer/>
+
   </>  
   );
 }

@@ -1,3 +1,4 @@
+import { productImage, categories } from "../productImage";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useCart } from "../context/CartContext";
@@ -23,6 +24,7 @@ export default function Product() {
           : `${baseUrl}/api/products?category=${encodeURIComponent(category)}`;
 
       const res = await fetch(url);
+      if (!res.ok) throw new Error("Không tải được danh sách");
       const data = await res.json();
       setProducts(data);
     } catch (err) {
@@ -91,7 +93,7 @@ export default function Product() {
                   : "bg-white text-gray-700 border-gray-300 hover:bg-orange-50 hover:text-orange-600 hover:border-orange-300"
                 }`}
             >
-              {cat === "all" ? "Tất cả" : cat.replace(/_/g, " ")}
+              {cat === "all" ? "Tất cả" : categories[cat]}
             </button>
           ))}
         </div>
@@ -133,9 +135,9 @@ export default function Product() {
                   onClick={() => viewDetail(product._id)}
                 >
                   <img
-                    src={`${import.meta.env.VITE_API_URL}${product.image}`}
+                    src={productImage(product.image)}
                     alt={product.name}
-                    className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
+                    className="object-contain w-full h-full group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
 

@@ -1,5 +1,3 @@
-import Navbar from "../component/navbar";
-import Footer from "../component/footer";
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
@@ -40,9 +38,9 @@ export default function StoreLocations() {
 
   return (
     <>
-    <Navbar/>
 
-    <section className="py-40 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-white to-orange-50">
+
+    <section className="py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-white to-orange-50">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-8 flex-wrap gap-4">
@@ -124,7 +122,7 @@ export default function StoreLocations() {
         </div>
       </div>
     </section>
-    <Footer/>
+
     </>
   );
 }

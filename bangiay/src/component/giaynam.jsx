@@ -1,3 +1,4 @@
+import { productImage } from "../productImage";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useCart } from "../context/CartContext";
@@ -95,7 +96,7 @@ export default function Product() {
             >
               <div className="aspect-square bg-gray-50 flex items-center justify-center overflow-hidden">
                 <img
-                  src={`${import.meta.env.VITE_API_URL}${product.image}`}
+                  src={productImage(product.image)}
                   alt={product.name}
                   className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
                 />

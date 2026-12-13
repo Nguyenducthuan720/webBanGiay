@@ -1,37 +1,29 @@
-// backend/models/User.js
-import mongoose from "mongoose";
+import { pool } from "../config/database.js";
 
-// Định nghĩa schema cho User
-const UserSchema = new mongoose.Schema({
-  name: {
-    type: String,
-    required: [true, "Vui lòng nhập tên"],
-    trim: true,
-    maxlength: [50, "Tên không quá 50 ký tự"]
-  },
-  email: {
-    type: String,
-    required: [true, "Vui lòng nhập email"],
-    lowercase: true,
-    trim: true,
-    match: [/^\S+@\S+\.\S+$/, "Email không hợp lệ"] // Kiểm tra định dạng email
-  },
-  password: {
-    type: String,
-    required: [true, "Vui lòng nhập mật khẩu"],
-    minlength: [6, "Mật khẩu ít nhất 6 ký tự"]
-  },
-  role: {
-    type: String,
-    enum: ["user", "admin"], // Chỉ cho phép 2 giá trị
-    default: "user"          // Mặc định là user
-  },
-  createdAt: {
-    type: Date,
-    default: Date.now
-  }
-});
+const columns = 'id::text AS id, name, email, role, created_at AS "createdAt"';
 
+export default {
+  async findByEmail(email) {
+    const { rows } = await pool.query(
+      `SELECT ${columns}, password, session_version FROM users WHERE email = lower(trim($1))`,
+      [email],
+    );
+    return rows[0];
+  },
 
-// XUẤT THEO ES MODULES
-export default mongoose.model("User", UserSchema);
+  async findById(id) {
+    const { rows } = await pool.query(`SELECT ${columns},session_version FROM users WHERE id = $1`, [
+      id,
+    ]);
+    return rows[0];
+  },
+
+  async create({ name, email, password, role = "user" }) {
+    const { rows } = await pool.query(
+      `INSERT INTO users (name, email, password, role) VALUES ($1, lower(trim($2)), $3, $4)
+       ON CONFLICT (email) DO NOTHING RETURNING ${columns}`,
+      [name.trim(), email, password, role],
+    );
+    return rows[0];
+  },
+};
